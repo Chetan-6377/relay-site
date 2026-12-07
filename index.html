@@ -154,13 +154,17 @@
   .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 24px; }
   .tabs button { border: 0; background: none; padding: 9px 16px; border-radius: 9px; font: 500 14px/1 var(--body); color: var(--muted); cursor: pointer; }
   .tabs button[aria-selected='true'] { background: var(--ink); color: var(--paper); }
-  .setup { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: start; }
+  .setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: start; }
+  /* Grid items default to min-width:auto, so a long command would widen the whole column; let it scroll instead. */
+  .setup > * { min-width: 0; }
+  .setup code, .req code { overflow-wrap: anywhere; }
   .setup ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
   .setup li { counter-increment: s; position: relative; padding: 0 0 22px 44px; }
   .setup li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font: 500 13px/1 var(--mono); color: var(--muted); background: var(--surface); }
   .setup li b { display: block; font-weight: 600; }
   .setup li span { color: var(--muted); font-size: 15px; }
   .term { background: var(--term); color: var(--term-ink); border-radius: 16px; padding: 18px 20px; font: 400 14px/1.8 var(--mono); position: relative; overflow-x: auto; }
+  .term pre { margin: 0; padding-top: 30px; white-space: pre-wrap; overflow-wrap: anywhere; } /* wrap long commands; room for Copy */
   .term .p { color: #7b7f90; user-select: none; }
   .term .c { color: #7b7f90; }
   .term button.copy { position: absolute; top: 12px; right: 12px; font: 500 12px/1 var(--body); color: var(--term-ink); background: #1f2129; border: 1px solid #2b2d36; border-radius: 8px; padding: 7px 10px; cursor: pointer; }
@@ -187,7 +191,7 @@
     .path { grid-template-columns: 1fr; }
     .arrow { padding: 10px 0; }
     .arrow span::after { content: ' ↓'; }
-    .notes, .setup { grid-template-columns: 1fr; }
+    .notes, .setup { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 600px) {
     body { font-size: 16px; }
