@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Relay: steer Claude Code from your phone</title>
+<meta name="description" content="Relay runs Claude Code on your own machine and lets you chat, approve and follow its work from any phone or browser. Self-hosted and free." />
+<meta property="og:title" content="Relay: steer Claude Code from your phone" />
+<meta property="og:description" content="Claude Code keeps running on your machine. You approve, steer and read results from anywhere." />
+<meta property="og:image" content="assets/desktop-chat.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f3f4f8;
+    --surface: #ffffff;
+    --ink: #14151b;
+    --muted: #5d6172;
+    --line: #dee1ea;
+    --indigo: #5e6ad2;
+    --indigo-soft: #e7e9fb;
+    --signal: #d99a2b;
+    --ok: #1f9d55;
+    --term: #0f1014;
+    --term-ink: #d7d8de;
+    --display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --body: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0d0e12;
+      --surface: #15161c;
+      --ink: #eceef4;
+      --muted: #9196a8;
+      --line: #262833;
+      --indigo: #8a93ff;
+      --indigo-soft: #1d2040;
+      --signal: #f0b24a;
+      --ok: #4ade80;
+      --term: #08090c;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; border-radius: 4px; }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  code, kbd, .mono { font-family: var(--mono); }
+
+  /* ---------- nav ---------- */
+  nav.top { display: flex; align-items: center; gap: 28px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 800 22px/1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
+  .brand img { width: 28px; height: 28px; }
+  nav.top .links { margin-left: auto; display: flex; gap: 24px; font-size: 15px; }
+  nav.top .links a { text-decoration: none; color: var(--muted); }
+  nav.top .links a:hover { color: var(--ink); }
+
+  /* ---------- hero ---------- */
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; padding: 56px 0 88px; }
+  .eyebrow { font: 500 13px/1 var(--mono); color: var(--muted); letter-spacing: 0.02em; }
+  h1 { font: 800 clamp(42px, 6vw, 76px)/0.98 var(--display); letter-spacing: -0.035em; margin: 18px 0 22px; }
+  h1 em { font-style: normal; color: var(--indigo); }
+  .lede { font-size: 19px; color: var(--muted); max-width: 34em; margin: 0 0 30px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 12px; font: 600 15px/1 var(--body); text-decoration: none; border: 1px solid var(--line); background: var(--surface); cursor: pointer; color: var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .btn:hover { filter: brightness(1.06); }
+  .cmd { display: inline-flex; align-items: center; gap: 12px; height: 46px; padding: 0 8px 0 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font: 400 14px/1 var(--mono); }
+  .cmd button { font: 500 12px/1 var(--body); border: 0; background: var(--indigo-soft); color: var(--indigo); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+
+  /* ---------- signature: the relay ---------- */
+  .relay { position: relative; display: grid; grid-template-columns: 0.85fr 52px 1.3fr; align-items: center; }
+  .phone { background: var(--surface); border: 1px solid var(--line); border-radius: 30px; padding: 14px; box-shadow: 0 30px 60px -30px rgba(20, 21, 27, 0.35); }
+  .phone .bar { display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); color: var(--muted); padding: 2px 6px 12px; }
+  .ask { border: 1.5px solid var(--signal); border-radius: 18px; padding: 16px; background: color-mix(in srgb, var(--signal) 7%, var(--surface)); }
+  .ask .state { display: flex; align-items: center; gap: 7px; font: 600 12px/1 var(--body); color: var(--signal); }
+  .ask .state i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.6s infinite; }
+  .ask p { margin: 10px 0 8px; font-weight: 600; font-size: 15px; }
+  .ask .what { font: 400 13px/1.4 var(--mono); background: var(--paper); border-radius: 10px; padding: 9px 11px; }
+  .ask .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .ask .row button { height: 42px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); font: 600 14px/1 var(--body); color: var(--ink); cursor: pointer; }
+  .ask .row button.go { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .ask.done { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 7%, var(--surface)); }
+  .ask.done .state { color: var(--ok); }
+  .ask.done .state i { animation: none; }
+  .ask.denied { border-color: var(--line); background: var(--surface); }
+  .ask.denied .state { color: var(--muted); }
+  .ask.denied .state i { animation: none; }
+  .wire { position: relative; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px); }
+  .wire .pulse { position: absolute; top: -4px; left: -10px; width: 10px; height: 10px; border-radius: 50%; background: var(--indigo); box-shadow: 0 0 0 6px color-mix(in srgb, var(--indigo) 20%, transparent); opacity: 0; }
+  .wire.run .pulse { animation: travel 0.9s cubic-bezier(.5, 0, .3, 1) forwards; }
+  .mac { background: var(--term); color: var(--term-ink); border-radius: 16px; padding: 0 0 16px; font: 400 12.5px/1.75 var(--mono); box-shadow: 0 30px 60px -30px rgba(20, 21, 27, 0.5); overflow: hidden; min-height: 236px; }
+  .mac .chrome { display: flex; gap: 6px; padding: 12px 14px; }
+  .mac .chrome b { width: 10px; height: 10px; border-radius: 50%; background: #2b2d36; }
+  .mac .chrome span { margin-left: auto; font-size: 11px; color: #6b6f80; }
+  .mac pre { margin: 0; padding: 0 16px; white-space: pre-wrap; }
+  .mac .dim { color: #6b6f80; }
+  .mac .ok { color: #4ade80; }
+  .mac .wait { color: #f0b24a; }
+  .mac .line { opacity: 0; transform: translateY(3px); transition: opacity .25s, transform .25s; }
+  .mac .line.on { opacity: 1; transform: none; }
+  .relay-hint { grid-column: 1 / -1; margin-top: 16px; font: 400 13px/1.4 var(--mono); color: var(--muted); text-align: center; }
+  .relay-hint button { font: inherit; color: var(--indigo); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+  @keyframes travel { 0% { left: -10px; opacity: 1; } 85% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+
+  /* ---------- sections ---------- */
+  section { padding: 96px 0; border-top: 1px solid var(--line); }
+  h2 { font: 800 clamp(32px, 4vw, 48px)/1.04 var(--display); letter-spacing: -0.03em; margin: 0 0 14px; }
+  .sub { color: var(--muted); font-size: 18px; max-width: 40em; margin: 0 0 48px; }
+
+  /* screens */
+  .browser { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--term); box-shadow: 0 40px 80px -40px rgba(20, 21, 27, 0.45); }
+  .browser .chrome { display: flex; align-items: center; gap: 6px; padding: 11px 14px; background: #17181e; }
+  .browser .chrome b { width: 10px; height: 10px; border-radius: 50%; background: #2e3039; }
+  .browser .chrome span { margin: 0 auto; font: 400 12px/1 var(--mono); color: #7b7f90; }
+  .phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 56px; }
+  .phones figure { margin: 0; }
+  .phones .frame { border-radius: 26px; padding: 7px; background: #1a1b21; box-shadow: 0 24px 50px -28px rgba(20, 21, 27, 0.55); }
+  .phones .frame img { border-radius: 20px; aspect-ratio: 390 / 760; object-fit: cover; object-position: top; width: 100%; }
+  figcaption { margin-top: 14px; font-size: 15px; }
+  figcaption b { display: block; font-weight: 600; }
+  figcaption span { color: var(--muted); font-size: 14px; }
+
+  /* features */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .features div { background: var(--surface); padding: 28px; }
+  .features h3 { font: 600 17px/1.3 var(--body); margin: 0 0 8px; }
+  .features p { margin: 0; color: var(--muted); font-size: 15px; }
+  .features .k { font: 500 12px/1 var(--mono); color: var(--indigo); display: block; margin-bottom: 14px; }
+
+  /* how it works */
+  .path { display: grid; grid-template-columns: 1fr auto 1fr auto 1.4fr; align-items: stretch; gap: 0; }
+  .node { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .node h3 { font: 600 16px/1.3 var(--body); margin: 0 0 6px; }
+  .node p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .node ul { margin: 12px 0 0; padding: 0; list-style: none; font: 400 13px/1.9 var(--mono); }
+  .node ul li::before { content: '└ '; color: var(--muted); }
+  .node.home { border-color: var(--indigo); box-shadow: inset 0 0 0 1px var(--indigo); }
+  .arrow { display: grid; place-items: center; padding: 0 14px; color: var(--muted); font: 400 13px/1 var(--mono); }
+  .arrow span { writing-mode: horizontal-tb; }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 40px; font-size: 15px; color: var(--muted); }
+  .notes b { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px; }
+
+  /* get started */
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 24px; }
+  .tabs button { border: 0; background: none; padding: 9px 16px; border-radius: 9px; font: 500 14px/1 var(--body); color: var(--muted); cursor: pointer; }
+  .tabs button[aria-selected='true'] { background: var(--ink); color: var(--paper); }
+  .setup { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: start; }
+  .setup ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .setup li { counter-increment: s; position: relative; padding: 0 0 22px 44px; }
+  .setup li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font: 500 13px/1 var(--mono); color: var(--muted); background: var(--surface); }
+  .setup li b { display: block; font-weight: 600; }
+  .setup li span { color: var(--muted); font-size: 15px; }
+  .term { background: var(--term); color: var(--term-ink); border-radius: 16px; padding: 18px 20px; font: 400 14px/1.8 var(--mono); position: relative; overflow-x: auto; }
+  .term .p { color: #7b7f90; user-select: none; }
+  .term .c { color: #7b7f90; }
+  .term button.copy { position: absolute; top: 12px; right: 12px; font: 500 12px/1 var(--body); color: var(--term-ink); background: #1f2129; border: 1px solid #2b2d36; border-radius: 8px; padding: 7px 10px; cursor: pointer; }
+  .pane[hidden] { display: none; }
+  .req { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+  .req code { background: var(--surface); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; font-size: 13px; color: var(--ink); }
+
+  /* faq */
+  .faq { max-width: 820px; }
+  details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+  summary { cursor: pointer; font-weight: 600; font-size: 18px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font: 400 22px/1 var(--mono); color: var(--muted); }
+  details[open] summary::after { content: '−'; }
+  details p { margin: 10px 0 0; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 12px 24px; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; padding-top: 24px; gap: 44px; }
+    .features { grid-template-columns: 1fr 1fr; }
+    .phones { grid-template-columns: 1fr 1fr; }
+    .path { grid-template-columns: 1fr; }
+    .arrow { padding: 10px 0; }
+    .arrow span::after { content: ' ↓'; }
+    .notes, .setup { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    nav.top .links a:not(.gh) { display: none; }
+    .relay { grid-template-columns: 1fr; gap: 0; }
+    .wire { width: 2px; height: 44px; margin: 0 auto; background: repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px); }
+    .wire .pulse { left: -4px; top: -10px; }
+    .wire.run .pulse { animation-name: travel-down; }
+    .features { grid-template-columns: 1fr; }
+    .phones { gap: 16px; }
+    section { padding: 72px 0; }
+    .cmd { width: 100%; justify-content: space-between; }
+  }
+  @keyframes travel-down { 0% { top: -10px; opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Main">
+    <a class="brand" href="#"><img src="assets/favicon.svg" alt="" /> Relay</a>
+    <div class="links">
+      <a href="#screens">Screens</a>
+      <a href="#how">How it works</a>
+      <a href="#start">Get started</a>
+      <a href="#faq">FAQ</a>
+      <a class="gh" href="https://github.com/Chetan-6377/relay">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Self-hosted · free · macOS, Linux, Windows (WSL2)</div>
+      <h1>Claude Code keeps working. You steer it <em>from your phone.</em></h1>
+      <p class="lede">Relay runs Claude Code on your own machine, with your login, your repos and your tools. Chat with it, approve what it wants to run, and follow its work from any phone or browser.</p>
+      <div class="cta">
+        <a class="btn primary" href="#start">Get started</a>
+        <span class="cmd"><span>./ops/install.sh</span><button type="button" data-copy="./ops/install.sh">Copy</button></span>
+      </div>
+    </div>
+
+    <!-- Signature: tapping Approve on the phone relays to your machine. -->
+    <div class="relay" aria-label="Demo: approve a command from your phone">
+      <div class="phone">
+        <div class="bar"><span>9:41</span><span>Relay</span></div>
+        <div class="ask" id="ask">
+          <div class="state"><i></i><span id="ask-state">Waiting for your approval</span></div>
+          <p>Allow Bash: npm test?</p>
+          <div class="what">npm test</div>
+          <div class="row" id="ask-row">
+            <button type="button" class="go" id="approve">Approve</button>
+            <button type="button" id="deny">Deny</button>
+          </div>
+        </div>
+      </div>
+      <div class="wire" id="wire" aria-hidden="true"><span class="pulse"></span></div>
+      <div class="mac" aria-live="polite">
+        <div class="chrome"><b></b><b></b><b></b><span>your machine · ~/web-app</span></div>
+        <pre id="term"><span class="line on dim">● Edit package.json</span>
+<span class="line on wait">◌ waiting for you: npm test</span>
+<span class="line" data-step>✓ approved from phone</span>
+<span class="line dim" data-step>$ npm test</span>
+<span class="line" data-step>  Suites  38 passed</span>
+<span class="line ok" data-step>  Tests   214 passed</span>
+<span class="line" data-step>● All green. Opening a PR next.</span></pre>
+      </div>
+      <div class="relay-hint">Tap Approve. <button type="button" id="replay" hidden>Replay</button></div>
+    </div>
+  </header>
+</div>
+
+<section id="screens">
+  <div class="wrap">
+    <h2>A chat window for the Claude Code on your machine</h2>
+    <p class="sub">Replies stream in. Tool steps fold into one line, and you open them when you want the details. Claude's plan and the issues it finds get their own tabs.</p>
+    <div class="browser">
+      <div class="chrome"><b></b><b></b><b></b><span>relay · your-tunnel.devtunnels.ms</span></div>
+      <img src="assets/desktop-chat.png" alt="Relay on a desktop browser: a chat where Claude found and fixed a flaky test, with tool steps collapsed and plan and issue links" loading="lazy" width="2880" height="1800" />
+    </div>
+    <div class="phones">
+      <figure>
+        <div class="frame"><img src="assets/phone-approval.png" alt="Approval card on a phone: Allow Bash npm test, with Approve and Deny" loading="lazy" /></div>
+        <figcaption><b>Approve from anywhere</b><span>Anything your rules don't allow waits for your tap.</span></figcaption>
+      </figure>
+      <figure>
+        <div class="frame"><img src="assets/phone-workspace.png" alt="Workspace on a phone: PRs and failed deploys that need you, and running sessions" loading="lazy" /></div>
+        <figcaption><b>Needs you</b><span>Reviews, broken PRs and failed deploys, one tap to hand to Claude.</span></figcaption>
+      </figure>
+      <figure>
+        <div class="frame"><img src="assets/phone-tasks.png" alt="A chat that ran two parallel tasks, each shown as a card with its status" loading="lazy" /></div>
+        <figcaption><b>Parallel tasks</b><span>One chat splits work across repos and merges the answers.</span></figcaption>
+      </figure>
+      <figure>
+        <div class="frame"><img src="assets/phone-issues.png" alt="Issues tab on a phone with findings by severity and file" loading="lazy" /></div>
+        <figcaption><b>Plan and issues</b><span>Claude publishes its plan and findings; you mark them fixed.</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Everything Claude Code already does, now away from your desk</h2>
+    <p class="sub">Relay doesn't replace Claude Code. It drives the same one you use in the terminal, through Anthropic's Agent SDK, so your settings, CLAUDE.md files, skills and MCP servers come with it.</p>
+    <div class="features">
+      <div><span class="k">chat</span><h3>Streamed chat with real Claude Code</h3><p>Markdown, code, tables. Pick the model, effort and approval mode per chat. Type <code>/</code> for your commands and skills.</p></div>
+      <div><span class="k">approve</span><h3>Approvals that wait for you</h3><p>Risky actions pause as Approve / Deny cards. Push notifications reach your phone when Claude needs you.</p></div>
+      <div><span class="k">delegate</span><h3>Tasks in parallel</h3><p>A chat can start separate Claude Code sessions in other repos, follow them as cards, and combine the results.</p></div>
+      <div><span class="k">review</span><h3>Plan, Issues, Changes</h3><p>Claude's plan updates as it works, findings land with file and line, and the Changes tab shows the git diff.</p></div>
+      <div><span class="k">github</span><h3>Needs you</h3><p>PRs awaiting your review, your PRs with failing checks, failed deploys, each one tap from a Claude chat.</p></div>
+      <div><span class="k">files</span><h3>Screenshots and files</h3><p>Paste a screenshot or attach logs. <code>/resume</code> picks up any earlier session, including ones started in the terminal.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Your machine does the work. The phone is a window.</h2>
+    <p class="sub">Nothing runs in someone else's cloud. Your code, credentials and Claude login stay on your machine; the phone only sends messages and taps.</p>
+    <div class="path">
+      <div class="node">
+        <h3>Phone or any browser</h3>
+        <p>iPhone, Android, Windows, Linux. Add it to your Home Screen for notifications.</p>
+      </div>
+      <div class="arrow"><span>HTTPS</span></div>
+      <div class="node">
+        <h3>Private Dev Tunnel</h3>
+        <p>Free Microsoft tunnel. Only your GitHub account gets through, then your Relay password and authenticator code.</p>
+      </div>
+      <div class="arrow"><span>localhost</span></div>
+      <div class="node home">
+        <h3>Your machine</h3>
+        <p>Relay listens on 127.0.0.1 only and starts at login. A watchdog restarts the tunnel if it gets stuck.</p>
+        <ul><li>Claude Code (your login, settings, MCP)</li><li>your repos, git and gh</li><li>chat history in a local SQLite file</li></ul>
+      </div>
+    </div>
+    <div class="notes">
+      <div><b>No API key</b>Relay uses the Claude Code login you already have; usage counts against your plan like the terminal does.</div>
+      <div><b>One person, one Relay</b>It acts as you, with your credentials. Teammates run their own copy, with their own login.</div>
+      <div><b>Lid closed</b>On a MacBook it stays awake with the lid closed while charging, and sleeps normally on battery.</div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2>Get started</h2>
+    <p class="sub">About ten minutes. The installer can be re-run; it skips whatever is already done.</p>
+    <div class="tabs" role="tablist" aria-label="Operating system">
+      <button role="tab" aria-selected="true" data-os="mac">macOS</button>
+      <button role="tab" aria-selected="false" data-os="linux">Linux</button>
+      <button role="tab" aria-selected="false" data-os="win">Windows</button>
+    </div>
+    <div class="setup">
+      <ol>
+        <li><b>Get access to the repo</b><span>Ask the owner to add your GitHub account to <code>Chetan-6377/relay</code>.</span></li>
+        <li><b>Run the installer</b><span>It installs the app, creates your login (password + authenticator app) and a private tunnel signed in with your GitHub.</span></li>
+        <li><b>Open the address on your phone</b><span>Sign in with GitHub, then your Relay login. On iPhone, Share → Add to Home Screen, then turn on notifications in Settings.</span></li>
+        <li><b>Add your repos</b><span>Under Projects, so chats run in the right folder and Needs you can check them.</span></li>
+      </ol>
+      <div>
+        <div class="pane" data-pane="mac">
+          <p class="req">Needs Node 24+ (<code>brew install node</code>) and Claude Code signed in (<code>claude</code>, then <code>/login</code>).</p>
+          <div class="term"><button class="copy" type="button" data-copy-from="mac-cmd">Copy</button><pre id="mac-cmd"><span class="p">$ </span>git clone https://github.com/Chetan-6377/relay.git
+<span class="p">$ </span>cd relay && ./ops/install.sh
+<span class="c"># optional: stay awake with the lid closed while charging</span>
+<span class="p">$ </span>sudo ./ops/lidguard.sh install</pre></div>
+        </div>
+        <div class="pane" data-pane="linux" hidden>
+          <p class="req">Needs Node 24+, systemd, and Claude Code signed in (<code>claude</code>, then <code>/login</code>).</p>
+          <div class="term"><button class="copy" type="button" data-copy-from="linux-cmd">Copy</button><pre id="linux-cmd"><span class="p">$ </span>git clone https://github.com/Chetan-6377/relay.git
+<span class="p">$ </span>cd relay && ./ops/install.sh
+<span class="c"># laptop lid closed: set HandleLidSwitchExternalPower=ignore</span>
+<span class="c"># in /etc/systemd/logind.conf, then restart systemd-logind</span></pre></div>
+        </div>
+        <div class="pane" data-pane="win" hidden>
+          <p class="req">Runs inside WSL2. In PowerShell: <code>wsl --install</code>. In Ubuntu, add <code>[boot] systemd=true</code> to <code>/etc/wsl.conf</code>, then <code>wsl --shutdown</code> and reopen. Then install Node 24+ and Claude Code inside Ubuntu.</p>
+          <div class="term"><button class="copy" type="button" data-copy-from="win-cmd">Copy</button><pre id="win-cmd"><span class="c"># inside Ubuntu (WSL2)</span>
+<span class="p">$ </span>git clone https://github.com/Chetan-6377/relay.git
+<span class="p">$ </span>cd relay && ./ops/install.sh
+<span class="c"># laptop lid: Power Options → closing the lid → Plugged in: Do nothing</span></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap"><div class="faq">
+    <h2>Questions</h2>
+    <details><summary>Is my machine exposed to the internet?</summary><p>No open ports. Relay only listens on 127.0.0.1, and the only way in is a private Dev Tunnel that admits your GitHub account alone. Behind that sits Relay's own login (password + authenticator code), revocable per device, with rate limits, origin checks and an audit log.</p></details>
+    <details><summary>What does it cost?</summary><p>Nothing extra. Relay uses your existing Claude plan through Claude Code, Microsoft Dev Tunnels is free (5 GB a month, far more than chat needs), and everything else is open source.</p></details>
+    <details><summary>Who can see my traffic?</summary><p>The tunnel provider (Microsoft) terminates HTTPS at its edge before relaying to your machine, as every tunnel service does. Push notifications are end-to-end encrypted and only show the chat title and tool name, never commands or file paths.</p></details>
+    <details><summary>Does my computer have to stay on?</summary><p>Yes: Claude Code runs there. Relay starts at login and restarts if it crashes. A MacBook can run with the lid closed while charging; on battery it sleeps normally.</p></details>
+    <details><summary>Can the team share one Relay?</summary><p>No, on purpose. A Relay acts as its owner, with their Claude login and credentials. Each person runs their own copy; it takes about ten minutes.</p></details>
+    <details><summary>What can Claude do without asking?</summary><p>Exactly what your Claude Code permission rules already allow. Everything else becomes an approval card. You can switch a chat to Auto-edit, Auto or Plan only; there's no "approve everything" option.</p></details>
+  </div>
+  </div>
+</section>
+
+<div class="wrap"><footer><span>Relay · self-hosted workspace for Claude Code</span><a href="https://github.com/Chetan-6377/relay">Source (private, ask for access)</a><span>Not affiliated with Anthropic or Microsoft.</span></footer></div>
+
+<script>
+  // Copy buttons
+  document.querySelectorAll('[data-copy], [data-copy-from]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const text = b.dataset.copy ?? document.getElementById(b.dataset.copyFrom).innerText.split('\n').filter((l) => !l.startsWith('#')).map((l) => l.replace(/^\$ /, '')).join('\n');
+      try { await navigator.clipboard.writeText(text); const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => (b.textContent = t), 1400); } catch {}
+    });
+  });
+
+  // OS tabs
+  document.querySelectorAll('[data-os]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('[data-os]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      document.querySelectorAll('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== tab.dataset.os));
+    });
+  });
+  const ua = navigator.userAgent;
+  if (/Windows/.test(ua)) document.querySelector('[data-os=win]').click();
+  else if (/Linux/.test(ua) && !/Android/.test(ua)) document.querySelector('[data-os=linux]').click();
+
+  // The relay demo: Approve on the phone travels down the wire and the machine carries on.
+  const ask = document.getElementById('ask'), state = document.getElementById('ask-state'), row = document.getElementById('ask-row');
+  const wire = document.getElementById('wire'), replay = document.getElementById('replay');
+  const steps = [...document.querySelectorAll('#term [data-step]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timers = [];
+  function reset() {
+    timers.forEach(clearTimeout); timers = [];
+    ask.className = 'ask'; state.textContent = 'Waiting for your approval'; row.hidden = false; wire.classList.remove('run'); replay.hidden = true;
+    steps.forEach((s) => s.classList.remove('on'));
+    steps[0].textContent = '✓ approved from phone';
+  }
+  function play(approved) {
+    row.hidden = true;
+    ask.classList.add(approved ? 'done' : 'denied');
+    state.textContent = approved ? 'Approved' : 'Denied';
+    void wire.offsetWidth; wire.classList.add('run');
+    const show = approved ? steps : [steps[0]];
+    if (!approved) steps[0].textContent = '✗ denied · Claude asks what next';
+    show.forEach((s, i) => timers.push(setTimeout(() => s.classList.add('on'), still ? 0 : 900 + i * 380)));
+    timers.push(setTimeout(() => (replay.hidden = false), still ? 0 : 900 + show.length * 380));
+  }
+  document.getElementById('approve').addEventListener('click', () => play(true));
+  document.getElementById('deny').addEventListener('click', () => play(false));
+  replay.addEventListener('click', reset);
+</script>
+</body>
+</html>
