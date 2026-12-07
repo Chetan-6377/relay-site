@@ -334,7 +334,7 @@
     <div class="notes">
       <div><b>No API key</b>Relay uses the Claude Code login you already have; usage counts against your plan like the terminal does.</div>
       <div><b>One person, one Relay</b>It acts as you, with your credentials. Teammates run their own copy, with their own login.</div>
-      <div><b>Lid closed</b>On a MacBook it stays awake with the lid closed while charging, and sleeps normally on battery.</div>
+      <div><b>Lid closed</b>On a MacBook it stays awake with the lid closed while charging, and on battery until it drops to 50%.</div>
     </div>
   </div>
 </section>
@@ -360,7 +360,7 @@
           <p class="req">Needs Node 24+ (<code>brew install node</code>) and Claude Code signed in (<code>claude</code>, then <code>/login</code>).</p>
           <div class="term"><button class="copy" type="button" data-copy-from="mac-cmd">Copy</button><pre id="mac-cmd"><span class="p">$ </span>git clone https://github.com/Chetan-6377/relay.git
 <span class="p">$ </span>cd relay && ./ops/install.sh
-<span class="c"># optional: stay awake with the lid closed while charging</span>
+<span class="c"># optional: stay awake with the lid closed (charging, or battery above 50%)</span>
 <span class="p">$ </span>sudo ./ops/lidguard.sh install</pre></div>
         </div>
         <div class="pane" data-pane="linux" hidden>
@@ -388,7 +388,7 @@
     <details><summary>Is my machine exposed to the internet?</summary><p>No open ports. Relay only listens on 127.0.0.1, and the only way in is a private Dev Tunnel that admits your GitHub account alone. Behind that sits Relay's own login (password + authenticator code), revocable per device, with rate limits, origin checks and an audit log.</p></details>
     <details><summary>What does it cost?</summary><p>Nothing extra. Relay uses your existing Claude plan through Claude Code, Microsoft Dev Tunnels is free (5 GB a month, far more than chat needs), and everything else is open source.</p></details>
     <details><summary>Who can see my traffic?</summary><p>The tunnel provider (Microsoft) terminates HTTPS at its edge before relaying to your machine, as every tunnel service does. Push notifications are end-to-end encrypted and only show the chat title and tool name, never commands or file paths.</p></details>
-    <details><summary>Does my computer have to stay on?</summary><p>Yes: Claude Code runs there. Relay starts at login and restarts if it crashes. A MacBook can run with the lid closed while charging; on battery it sleeps normally.</p></details>
+    <details><summary>Does my computer have to stay on?</summary><p>Yes: Claude Code runs there. Relay starts at login and restarts if it crashes. A MacBook can run with the lid closed while charging, or on battery until it drops to 50%; below that it sleeps normally to protect the battery.</p></details>
     <details><summary>Can the team share one Relay?</summary><p>No, on purpose. A Relay acts as its owner, with their Claude login and credentials. Each person runs their own copy; it takes about ten minutes.</p></details>
     <details><summary>What can Claude do without asking?</summary><p>Exactly what your Claude Code permission rules already allow. Everything else becomes an approval card. You can switch a chat to Auto-edit, Auto or Plan only; there's no "approve everything" option.</p></details>
   </div>
