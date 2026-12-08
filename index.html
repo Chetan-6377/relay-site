@@ -187,6 +187,7 @@
   @media (max-width: 960px) {
     .hero { grid-template-columns: 1fr; padding-top: 24px; gap: 44px; }
     .features { grid-template-columns: 1fr 1fr; }
+    .features div:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .phones { grid-template-columns: 1fr 1fr; }
     .path { grid-template-columns: 1fr; }
     .arrow { padding: 10px 0; }
@@ -300,12 +301,15 @@
     <h2>Everything Claude Code already does, now away from your desk</h2>
     <p class="sub">Relay doesn't replace Claude Code. It drives the same one you use in the terminal, through Anthropic's Agent SDK, so your settings, CLAUDE.md files, skills and MCP servers come with it.</p>
     <div class="features">
-      <div><span class="k">chat</span><h3>Streamed chat with real Claude Code</h3><p>Markdown, code, tables. Pick the model, effort and approval mode per chat. Type <code>/</code> for your commands and skills.</p></div>
+      <div><span class="k">chat</span><h3>Streamed chat with real Claude Code</h3><p>Markdown, code, tables. A live line says what Claude is doing (thinking, editing code, pushing your changes). Type <code>/</code> for your commands and skills.</p></div>
       <div><span class="k">approve</span><h3>Approvals that wait for you</h3><p>Risky actions pause as Approve / Deny cards. Push notifications reach your phone when Claude needs you.</p></div>
       <div><span class="k">delegate</span><h3>Tasks in parallel</h3><p>A chat can start separate Claude Code sessions in other repos, follow them as cards, and combine the results.</p></div>
-      <div><span class="k">review</span><h3>Plan, Issues, Changes</h3><p>Claude's plan updates as it works, findings land with file and line, and the Changes tab shows the git diff.</p></div>
+      <div><span class="k">review</span><h3>Plan, Issues, Changes</h3><p>Claude's plan updates as it works, findings land with file and line, and the Changes tab shows the diff of every repo in the folder.</p></div>
+      <div><span class="k">ship</span><h3>Commit, push, PR, deploy</h3><p>Commit, push and open a PR from the Changes tab. Deploy a branch to a dev environment and get a push when it finishes.</p></div>
       <div><span class="k">github</span><h3>Needs you</h3><p>PRs awaiting your review, your PRs with failing checks, failed deploys, each one tap from a Claude chat.</p></div>
-      <div><span class="k">files</span><h3>Screenshots and files</h3><p>Paste a screenshot or attach logs. <code>/resume</code> picks up any earlier session, including ones started in the terminal.</p></div>
+      <div><span class="k">files</span><h3>Screenshots and files</h3><p>Paste a screenshot or attach logs. <code>/resume</code> picks up any earlier session, and replies you give in the terminal show up in Relay too.</p></div>
+      <div><span class="k">wake</span><h3>Wake it with a text</h3><p>Mac asleep? Text <code>relay wake</code> to yourself in iMessage. It wakes, reconnects and sends a “Relay is back” push. Prompts written while it was away wait in an outbox and send then.</p></div>
+      <div><span class="k">health</span><h3>Mac health</h3><p>Memory pressure, battery and the heaviest apps at a glance; quit Chrome from your phone before the Mac runs out of memory.</p></div>
     </div>
   </div>
 </section>
@@ -334,7 +338,7 @@
     <div class="notes">
       <div><b>No API key</b>Relay uses the Claude Code login you already have; usage counts against your plan like the terminal does.</div>
       <div><b>One person, one Relay</b>It acts as you, with your credentials. Teammates run their own copy, with their own login.</div>
-      <div><b>Lid closed</b>On a MacBook it stays awake with the lid closed while charging, and on battery until it drops to 50%.</div>
+      <div><b>Lid closed</b>A MacBook stays awake while you use Relay (charging, or on battery above 50%) and sleeps after 20 minutes without it. Text <code>relay wake</code> to bring it back.</div>
     </div>
   </div>
 </section>
@@ -360,8 +364,9 @@
           <p class="req">Needs Node 24+ and Claude Code signed in.</p>
           <div class="term"><button class="copy" type="button" data-copy-from="mac-cmd">Copy</button><pre id="mac-cmd"><span class="p">$ </span>git clone https://github.com/Chetan-6377/relay.git
 <span class="p">$ </span>cd relay && ./ops/install.sh
-<span class="c"># optional: keep running with the lid closed</span>
+<span class="c"># optional: lid closed + "relay wake" by iMessage</span>
 <span class="p">$ </span>sudo ./ops/lidguard.sh install</pre></div>
+          <p class="req">For <code>relay wake</code>, give Full Disk Access to <code>/usr/local/libexec/relay-wake</code> when the installer asks.</p>
         </div>
         <div class="pane" data-pane="linux" hidden>
           <p class="req">Needs Node 24+, systemd and Claude Code signed in.</p>
