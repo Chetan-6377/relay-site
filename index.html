@@ -342,7 +342,7 @@
 <section id="start">
   <div class="wrap">
     <h2>Get started</h2>
-    <p class="sub">About ten minutes. The installer can be re-run; it skips whatever is already done.</p>
+    <p class="sub">About ten minutes. Safe to re-run.</p>
     <div class="tabs" role="tablist" aria-label="Operating system">
       <button role="tab" aria-selected="true" data-os="mac">macOS</button>
       <button role="tab" aria-selected="false" data-os="linux">Linux</button>
@@ -350,32 +350,29 @@
     </div>
     <div class="setup">
       <ol>
-        <li><b>Get access to the repo</b><span>Ask the owner to add your GitHub account to <code>Chetan-6377/relay</code>.</span></li>
-        <li><b>Run the installer</b><span>It installs the app, creates your login (password + authenticator app) and a private tunnel signed in with your GitHub.</span></li>
-        <li><b>Open your address on your phone</b><span>The installer ends by printing your private address, like <code>https://abc123-4317.inc1.devtunnels.ms</code> (re-run it any time to see it again). Sign in with GitHub, then your Relay login. On iPhone, Share → Add to Home Screen, then turn on notifications in Settings.</span></li>
-        <li><b>Add your repos</b><span>Under Projects, so chats run in the right folder and Needs you can check them.</span></li>
+        <li><b>Get repo access</b><span>Ask the owner to add your GitHub account.</span></li>
+        <li><b>Run the installer</b><span>Sets up the app, your login and a private tunnel.</span></li>
+        <li><b>Open the printed address on your phone</b><span>Sign in with GitHub, then your Relay login.</span></li>
+        <li><b>Add your repos</b><span>Under Projects.</span></li>
       </ol>
       <div>
         <div class="pane" data-pane="mac">
-          <p class="req">Needs Node 24+ (<code>brew install node</code>) and Claude Code signed in (<code>claude</code>, then <code>/login</code>).</p>
+          <p class="req">Needs Node 24+ and Claude Code signed in.</p>
           <div class="term"><button class="copy" type="button" data-copy-from="mac-cmd">Copy</button><pre id="mac-cmd"><span class="p">$ </span>git clone https://github.com/Chetan-6377/relay.git
 <span class="p">$ </span>cd relay && ./ops/install.sh
-<span class="c"># optional: stay awake with the lid closed (charging, or battery above 50%)</span>
+<span class="c"># optional: keep running with the lid closed</span>
 <span class="p">$ </span>sudo ./ops/lidguard.sh install</pre></div>
         </div>
         <div class="pane" data-pane="linux" hidden>
-          <p class="req">Needs Node 24+, systemd, and Claude Code signed in (<code>claude</code>, then <code>/login</code>).</p>
+          <p class="req">Needs Node 24+, systemd and Claude Code signed in.</p>
           <div class="term"><button class="copy" type="button" data-copy-from="linux-cmd">Copy</button><pre id="linux-cmd"><span class="p">$ </span>git clone https://github.com/Chetan-6377/relay.git
-<span class="p">$ </span>cd relay && ./ops/install.sh
-<span class="c"># laptop lid closed: set HandleLidSwitchExternalPower=ignore</span>
-<span class="c"># in /etc/systemd/logind.conf, then restart systemd-logind</span></pre></div>
+<span class="p">$ </span>cd relay && ./ops/install.sh</pre></div>
         </div>
         <div class="pane" data-pane="win" hidden>
-          <p class="req">Runs inside WSL2. In PowerShell: <code>wsl --install</code>. In Ubuntu, add <code>[boot] systemd=true</code> to <code>/etc/wsl.conf</code>, then <code>wsl --shutdown</code> and reopen. Then install Node 24+ and Claude Code inside Ubuntu.</p>
+          <p class="req">Runs in WSL2 Ubuntu (<code>wsl --install</code>) with systemd on, Node 24+ and Claude Code.</p>
           <div class="term"><button class="copy" type="button" data-copy-from="win-cmd">Copy</button><pre id="win-cmd"><span class="c"># inside Ubuntu (WSL2)</span>
 <span class="p">$ </span>git clone https://github.com/Chetan-6377/relay.git
-<span class="p">$ </span>cd relay && ./ops/install.sh
-<span class="c"># laptop lid: Power Options → closing the lid → Plugged in: Do nothing</span></pre></div>
+<span class="p">$ </span>cd relay && ./ops/install.sh</pre></div>
         </div>
       </div>
     </div>
